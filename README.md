@@ -131,3 +131,7 @@ manifest names exists.
   `blob:` and `data:` URLs can be recovered, because those exist solely inside
   the page and the content script reads their bytes itself. For every other
   URL the page fails and shows the retry badge.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
