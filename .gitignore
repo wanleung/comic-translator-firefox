@@ -1,0 +1,7 @@
+# web-ext writes this next to the source tree when signing; it caches the
+# extension ID returned by AMO.
+.web-extension-id
+web-ext-artifacts/
+
+# omp session state
+.omp/

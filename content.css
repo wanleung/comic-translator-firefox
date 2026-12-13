@@ -1,0 +1,65 @@
+/* Overlay styling. Injected into every page, so every selector is namespaced
+   with `ct-` and nothing is allowed to reach the site's own elements. The
+   layer's position, pointer-events and z-index are set inline by content.js so
+   no site stylesheet can out-specify them. */
+
+/* A site's own element selectors can reach our divs too, so the properties the
+   geometry depends on are restated here rather than left to the default. */
+.ct-ov {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ct-bx {
+  display: block;
+  position: absolute;
+  box-sizing: border-box;
+  padding: 2px 3px;
+  overflow: hidden;
+  /* The model keeps the original line breaks, and they are part of the
+     bubble's shape. */
+  white-space: pre-wrap;
+  line-height: 1.25;
+  word-break: break-word;
+  pointer-events: none;
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans CJK TC",
+    "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+}
+
+.ct-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  /* Above the boxes, whatever order they were added to the layer in. */
+  z-index: 1;
+  /* The one part of the overlay that takes a pointer. */
+  pointer-events: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 1px 6px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.ct-badge--busy {
+  background: rgba(255, 255, 255, 0.85);
+  color: #333;
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+.ct-badge--fail {
+  background: #b3261e;
+  color: #fff;
+  cursor: pointer;
+}
+
+.ct-badge--config {
+  /* Blue, not the red of a failure: this badge is an action to take, not a
+     thing that went wrong. */
+  background: #1d4ed8;
+  color: #fff;
+  cursor: pointer;
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Comic Bubble Translator</title>
+  <style>
+    body {
+      width: 260px;
+      margin: 12px;
+      font: 13px/1.5 system-ui, sans-serif;
+      color: #1b1b1b;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+    }
+    select {
+      width: 100%;
+      font: inherit;
+    }
+    #progress {
+      margin: 10px 0 6px;
+    }
+    button {
+      font: inherit;
+      padding: 4px 8px;
+    }
+    #status {
+      margin: 6px 0 0;
+      color: #666;
+      min-height: 1em;
+    }
+  </style>
+</head>
+<body>
+  <label>
+    <input type="checkbox" id="site-enabled">
+    <span id="site-label">Translate this site</span>
+  </label>
+  <label>
+    Target language
+    <select id="target-lang"></select>
+  </label>
+  <p id="config-notice" hidden></p>
+  <p id="progress">No page has reported yet.</p>
+  <button id="clear-page" type="button">Clear this page&rsquo;s cache</button>
+  <button id="open-options" type="button">Settings</button>
+  <p id="status"></p>
+  <script src="lib/ns.js"></script>
+  <script src="lib/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

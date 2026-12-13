@@ -1,0 +1,14 @@
+{
+  "name": "comic-translator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "webExt": {
+    "ignoreFiles": [
+      "test/**",
+      "docs/**"
+    ]
+  }
+}
