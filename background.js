@@ -135,7 +135,13 @@
   // the downscale needs no transform on the way back.
   async function fetchBase64(url, settings) {
     const response = await fetch(url, { credentials: 'include' });
-    if (!response.ok) throw new Error('image fetch failed: HTTP ' + response.status + ' ' + url);
+    if (!response.ok) {
+      // The status rides on the error so runJob can tell a refusal (401/403:
+      // the host disliked who was asking) from a dead or broken URL.
+      const err = new Error('image fetch failed: HTTP ' + response.status + ' ' + url);
+      err.status = response.status;
+      throw err;
+    }
     const blob = await response.blob();
     const bitmap = await createImageBitmap(blob);
     try {
@@ -363,13 +369,38 @@
     return err instanceof CT.ParseError ? 'model reply unusable: ' + message : message;
   }
 
+  // Ask the page to read the image itself. A content script's fetch carries
+  // the page's own Referer and cookies, so a host that refuses the extension's
+  // request (pixiv's i.pximg.net answers 403 to a moz-extension: referer)
+  // accepts this one.
+  async function fetchBytesViaTab(job) {
+    const reply = await browser.tabs.sendMessage(job.tabId, {
+      type: 'fetchBytes',
+      url: job.url,
+    });
+    if (reply && reply.ok === true && typeof reply.bytes === 'string' && reply.bytes !== '') {
+      return reply.bytes;
+    }
+    throw new Error('the page could not read the image: ' + ((reply && reply.err) || 'no answer'));
+  }
+
+  async function readImageBytes(job, settings) {
+    if (job.bytes) return job.bytes;
+    try {
+      return await fetchBase64(job.url, settings);
+    } catch (err) {
+      if (!CT.isRefusalStatus(err && err.status)) throw err;
+      return fetchBytesViaTab(job);
+    }
+  }
+
   async function runJob(job) {
     inFlight.add(job.key);
     let settings = null;
     try {
       settings = await readSettings();
       gate(settings, job);
-      const base64 = job.bytes || (await fetchBase64(job.url, settings));
+      const base64 = await readImageBytes(job, settings);
       const boxes = await callModel(settings, base64);
       await cacheWrite(job.key, boxes);
       await sendResult(job.tabId, { type: 'result', key: job.key, ok: true, boxes });

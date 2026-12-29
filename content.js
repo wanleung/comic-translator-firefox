@@ -121,6 +121,20 @@
       applySettings();
       return undefined;
     }
+    if (message.type === 'fetchBytes') {
+      // The background's own fetch of this URL was refused by the host, so it
+      // is asking the page to read it: a fetch from here carries the page's
+      // Referer and cookies, which is what those hosts check. The reply is raw
+      // base64, the same contract blob: and data: pages already use.
+      return readBytes(message.url).then(
+        function (base64) {
+          return { ok: true, bytes: base64 };
+        },
+        function (err) {
+          return { ok: false, err: describe(err) };
+        },
+      );
+    }
     return undefined;
   }
 

@@ -5,7 +5,7 @@ import '../lib/ns.js';
 import '../lib/candidates.js';
 
 const CT = globalThis.CT;
-const { isComicImage, isFetchableUrl } = CT;
+const { isComicImage, isFetchableUrl, isRefusalStatus } = CT;
 
 test('a large rendered box qualifies even with no natural size yet', () => {
   assert.equal(isComicImage({ renderedW: 800, renderedH: 600, naturalW: 0, naturalH: 0 }), true);
@@ -46,4 +46,16 @@ test('blob and data URLs are only readable by the content script', () => {
 test('unparseable and empty URLs are not fetchable', () => {
   assert.equal(isFetchableUrl('garbage'), false);
   assert.equal(isFetchableUrl(''), false);
+});
+
+test('a refused fetch is worth retrying from the page', () => {
+  assert.equal(isRefusalStatus(401), true);
+  assert.equal(isRefusalStatus(403), true);
+});
+
+test('other failures are not a refusal to read the image', () => {
+  assert.equal(isRefusalStatus(200), false);
+  assert.equal(isRefusalStatus(404), false);
+  assert.equal(isRefusalStatus(503), false);
+  assert.equal(isRefusalStatus(undefined), false);
 });

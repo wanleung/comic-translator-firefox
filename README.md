@@ -127,10 +127,13 @@ manifest names exists.
 - **Text that lives in the DOM is out of scope.** Only page `<img>`s are
   translated. Sites that render lettering as HTML text (or that typeset the
   comic itself) are left alone.
-- **Some image hosts refuse the background's fetch.** When that happens, only
-  `blob:` and `data:` URLs can be recovered, because those exist solely inside
-  the page and the content script reads their bytes itself. For every other
-  URL the page fails and shows the retry badge.
+- **Some image hosts refuse the background's fetch.** When a host answers 401
+  or 403 — it disliked who was asking, usually the `moz-extension:` referer —
+  the background asks the page to read the image instead, and a content
+  script's fetch carries the page's own referer and cookies, which those hosts
+  accept. A host that refuses for another reason (a dead URL, a server error)
+  is not retried that way, and the page shows the retry badge. `blob:` and
+  `data:` URLs always travel from the page, because they exist only there.
 
 ## License
 
